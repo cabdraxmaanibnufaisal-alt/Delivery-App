@@ -2,9 +2,8 @@ import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useCart } from '../context/CartContext'
-import{ MenuItem} from '../components/MenuItem'
-
-import {ErrorMessage} from '../components/ErrorMessage'
+import { MenuItem } from '../components/MenuItem'
+import { ErrorMessage } from '../components/ErrorMessage'
 
 export default function Menu() {
   const { id } = useParams()
@@ -16,21 +15,44 @@ export default function Menu() {
 
   useEffect(() => {
     async function load() {
-      const [r, m] = await Promise.all([
-        supabase.from('restaurants').select('*').eq('id', id).single(),
-        supabase.from('menu_items').select('*').eq('restaurant_id', id).order('name'),
-      ])
-      if (r.error || m.error) setError((r.error || m.error).message)
-      else {
-        setRestaurant(r.data)
-        setItems(m.data)
+      setLoading(true)
+      setError('')
+
+      if (id) {
+        // 1. Haddii la joogo /menu/:id (Maqaayad gaar ah)
+        const [r, m] = await Promise.all([
+          supabase.from('restaurants').select('*').eq('id', id).single(),
+          supabase.from('menu_items').select('*').eq('restaurant_id', id).order('name'),
+        ])
+        if (r.error || m.error) {
+          setError((r.error || m.error).message)
+        } else {
+          setRestaurant(r.data)
+          setItems(m.data)
+        }
+      } else {
+        // 2. Haddii la joogo /menu (Dhammaan cuntada maqaayadaha oo dhan, id ma jiro)
+        setRestaurant({
+          name: 'Dhammaan Cuntooyinka',
+          description: 'Ka dooro cuntada aad rabto dhammaan maqaayadaha.',
+        })
+        const { data, error: menuError } = await supabase
+          .from('menu_items')
+          .select('*')
+          .order('name')
+
+        if (menuError) {
+          setError(menuError.message)
+        } else {
+          setItems(data)
+        }
       }
+
       setLoading(false)
     }
+
     load()
   }, [id])
-
- 
 
   return (
     <div className="mx-auto max-w-md p-5">
@@ -47,8 +69,13 @@ export default function Menu() {
         </>
       )}
 
-      {!error && items.length === 0 && (
-        <p className="mt-4 text-stone-600">Weli cunto lama darin.</p>
+      {loading ? (
+        <p className="mt-4 text-stone-600">Waa la soo rarayo...</p>
+      ) : (
+        !error &&
+        items.length === 0 && (
+          <p className="mt-4 text-stone-600">Weli cunto lama darin.</p>
+        )
       )}
 
       {items.map((item) => (
