@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+body {
+  min-height: 100vh;
+  background-color: #fff8f0;
+  background-image:
+    radial-gradient(circle at 8% 0%, rgba(251, 146, 60, 0.28), transparent 40%),
+    radial-gradient(circle at 95% 18%, rgba(253, 186, 116, 0.32), transparent 38%),
+    radial-gradient(circle at 50% 100%, rgba(254, 215, 170, 0.45), transparent 45%),
+    radial-gradient(rgba(194, 120, 60, 0.12) 1px, transparent 1px);
+  background-size: auto, auto, auto, 24px 24px;
+  background-attachment: fixed;
+}
