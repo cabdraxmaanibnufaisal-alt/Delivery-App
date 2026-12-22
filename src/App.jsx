@@ -27,6 +27,7 @@ export default function App() {
             <main className="flex-1">
               <Routes>
                 <Route path="/" element={<Home />} />
+                 <Route path="/menu" element={<Menu />} />
                 <Route path="/auth" element={<Auth />} />
                 <Route path="/menu/:id" element={<Menu />} />
                 <Route path="/cart" element={<Cart />} />
